@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=GitHub Copilot
+Comment=Work with GitHub Copilot agents
+Exec=github-copilot %u
+Icon=com.github.Copilot
+Type=Application
+Terminal=false
+Categories=Development;
+MimeType=x-scheme-handler/github-app;x-scheme-handler/ghapp;x-scheme-handler/gh;
+StartupWMClass=github

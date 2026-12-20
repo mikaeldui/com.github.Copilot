@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.github.Copilot</id>
+  <name>GitHub Copilot</name>
+  <summary>Work with GitHub Copilot agents</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <description>
+    <p>Find, run, and manage GitHub Copilot sessions across your repositories.</p>
+  </description>
+  <launchable type="desktop-id">com.github.Copilot.desktop</launchable>
+  <url type="homepage">https://github.com/github/app</url>
+  <url type="bugtracker">https://github.com/github/app/issues</url>
+  <releases>
+    <release version="1.8.0" date="2026-12-15"/>
+  </releases>
+</component>
