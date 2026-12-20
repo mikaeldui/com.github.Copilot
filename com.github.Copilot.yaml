@@ -1,0 +1,73 @@
+app-id: com.github.Copilot
+runtime: org.gnome.Sdk
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: github-copilot
+tags:
+  - proprietary
+separate-locales: false
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=home
+  - --talk-name=org.freedesktop.Notifications
+modules:
+  - name: github-copilot
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 github-copilot /app/bin/github-copilot
+      - install -Dm755 apply_extra /app/bin/apply_extra
+      - install -Dm644 com.github.Copilot.desktop /app/share/applications/com.github.Copilot.desktop
+      - install -Dm644 com.github.Copilot.metainfo.xml /app/share/metainfo/com.github.Copilot.metainfo.xml
+      - install -Dm644 com.github.Copilot.svg /app/share/icons/hicolor/scalable/apps/com.github.Copilot.svg
+    sources:
+      - type: script
+        dest-filename: github-copilot
+        commands:
+          - export APPDIR=/app/extra/copilot
+          - exec "$APPDIR/AppRun" "$@"
+      - type: script
+        dest-filename: apply_extra
+        commands:
+          - set -eu
+          - cd /app/extra
+          - chmod +x copilot.AppImage
+          - ./copilot.AppImage --appimage-extract
+          - test -x squashfs-root/AppRun
+          - mv squashfs-root copilot
+          - rm copilot.AppImage
+      - type: file
+        path: com.github.Copilot.desktop
+      - type: file
+        path: com.github.Copilot.metainfo.xml
+      - type: file
+        path: com.github.Copilot.svg
+      - type: extra-data
+        filename: copilot.AppImage
+        only-arches: [x86_64]
+        url: https://github.com/github/app/releases/download/v1.8.0/GitHub-Copilot-linux-x64.AppImage
+        sha256: 7099fc0e2048cabd6420c84ed31ed8e5c76ca85b5a0f09ceebc0b8a0ee64ea20
+        size: 606247416
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/github/app/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name == "GitHub-Copilot-linux-x64.AppImage") | .browser_download_url
+          timestamp-query: .published_at
+          is-main-source: true
+      - type: extra-data
+        filename: copilot.AppImage
+        only-arches: [aarch64]
+        url: https://github.com/github/app/releases/download/v1.8.0/GitHub-Copilot-linux-arm64.AppImage
+        sha256: 60967c45defba519f580cea31b9a624002640d3a6b5c18ebdbb2405158914297
+        size: 557668872
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/github/app/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name == "GitHub-Copilot-linux-arm64.AppImage") | .browser_download_url
+          timestamp-query: .published_at
