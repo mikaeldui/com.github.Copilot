@@ -59,6 +59,7 @@ modules:
           url-query: .assets[] | select(.name == "GitHub-Copilot-linux-x64.AppImage") | .browser_download_url
           timestamp-query: .published_at
           is-main-source: true
+          update-group: copilot-appimage
       - type: extra-data
         filename: copilot.AppImage
         only-arches: [aarch64]
@@ -71,3 +72,4 @@ modules:
           version-query: .tag_name | sub("^v"; "")
           url-query: .assets[] | select(.name == "GitHub-Copilot-linux-arm64.AppImage") | .browser_download_url
           timestamp-query: .published_at
+          update-group: copilot-appimage
