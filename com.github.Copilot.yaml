@@ -28,18 +28,27 @@ modules:
       - type: script
         dest-filename: github-copilot
         commands:
-          - export APPDIR=/app/extra/copilot
-          - exec "$APPDIR/AppRun" "$@"
+          - export LD_LIBRARY_PATH="/app/extra/copilot/lib/GitHub Copilot${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          - exec /app/extra/copilot/bin/github "$@"
       - type: script
         dest-filename: apply_extra
         commands:
           - set -eu
           - cd /app/extra
-          - chmod +x copilot.AppImage
-          - ./copilot.AppImage --appimage-extract
-          - test -x squashfs-root/AppRun
-          - mv squashfs-root copilot
-          - rm copilot.AppImage
+          - deb=
+          - for candidate in copilot-x64.deb copilot-arm64.deb; do if [ -f "$candidate" ]; then deb="$candidate"; break; fi; done
+          - test -n "$deb"
+          - rm -rf .unpack copilot
+          - mkdir .unpack
+          - member="$(ar t "$deb" | grep -E '^data\.tar(\.[a-z0-9]+)?$' || true)"
+          - test -n "$member"
+          - test "$(printf '%s\n' "$member" | wc -l)" -eq 1
+          - ar p "$deb" "$member" | bsdtar -xf - -C .unpack ./usr
+          - test -x .unpack/usr/bin/github
+          - lib_dir=".unpack/usr/lib/GitHub Copilot"
+          - if [ -f "$lib_dir/libonnxruntime.so" ] && [ ! -e "$lib_dir/libonnxruntime.so.1" ]; then ln -s libonnxruntime.so "$lib_dir/libonnxruntime.so.1"; fi
+          - mv .unpack/usr copilot
+          - rm -rf .unpack "$deb"
       - type: file
         path: com.github.Copilot.desktop
       - type: file
@@ -47,29 +56,29 @@ modules:
       - type: file
         path: com.github.Copilot.svg
       - type: extra-data
-        filename: copilot.AppImage
+        filename: copilot-x64.deb
         only-arches: [x86_64]
-        url: https://github.com/github/app/releases/download/v1.8.0/GitHub-Copilot-linux-x64.AppImage
-        sha256: 7099fc0e2048cabd6420c84ed31ed8e5c76ca85b5a0f09ceebc0b8a0ee64ea20
-        size: 606247416
+        url: https://github.com/github/app/releases/download/v1.8.0/GitHub-Copilot-linux-x64.deb
+        sha256: 0e0730cd7a87a6c65cbc7489225fcfccc1b619b17d5b7fdbefeaa30c9ad50f6e
+        size: 479311194
         x-checker-data:
           type: json
           url: https://api.github.com/repos/github/app/releases/latest
           version-query: .tag_name | sub("^v"; "")
-          url-query: .assets[] | select(.name == "GitHub-Copilot-linux-x64.AppImage") | .browser_download_url
+          url-query: .assets[] | select(.name == "GitHub-Copilot-linux-x64.deb") | .browser_download_url
           timestamp-query: .published_at
           is-main-source: true
-          update-group: copilot-appimage
+          update-group: copilot-linux
       - type: extra-data
-        filename: copilot.AppImage
+        filename: copilot-arm64.deb
         only-arches: [aarch64]
-        url: https://github.com/github/app/releases/download/v1.8.0/GitHub-Copilot-linux-arm64.AppImage
-        sha256: 60967c45defba519f580cea31b9a624002640d3a6b5c18ebdbb2405158914297
-        size: 557668872
+        url: https://github.com/github/app/releases/download/v1.8.0/GitHub-Copilot-linux-arm64.deb
+        sha256: 348618d0e508247b65bf2c5b99ee0e30645585ae04ceb15386daa92728ef09a4
+        size: 434951664
         x-checker-data:
           type: json
           url: https://api.github.com/repos/github/app/releases/latest
           version-query: .tag_name | sub("^v"; "")
-          url-query: .assets[] | select(.name == "GitHub-Copilot-linux-arm64.AppImage") | .browser_download_url
+          url-query: .assets[] | select(.name == "GitHub-Copilot-linux-arm64.deb") | .browser_download_url
           timestamp-query: .published_at
-          update-group: copilot-appimage
+          update-group: copilot-linux

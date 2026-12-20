@@ -1,7 +1,8 @@
 # GitHub Copilot Flatpak
 
 Unofficial Flatpak packaging for the [GitHub Copilot app](https://github.com/github/app).
-The official AppImage is downloaded and verified when the Flatpak is installed.
+The official Linux `.deb` package is downloaded and verified when the Flatpak
+is installed.
 
 ## Build and install
 
@@ -24,4 +25,5 @@ The scheduled GitHub Actions workflow runs flatpak-external-data-checker and
 opens pull requests for new upstream releases. Enable Actions and allow it to
 create pull requests in the repository settings. After an update is merged,
 rebuild and publish the Flatpak repository for installed users to receive it
-through Flatpak updates. The app's own AppImage updater cannot update a Flatpak.
+through Flatpak updates. The app's built-in package updater cannot update a
+Flatpak from inside the sandbox.
