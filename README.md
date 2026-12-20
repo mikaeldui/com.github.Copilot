@@ -19,11 +19,35 @@ The app can access your home directory to work with local repositories; review
 the permissions before installing. It shares `~/.copilot` with a host-installed
 Copilot CLI.
 
-Host command execution is disabled by default. To allow it, run
-`flatpak override --user --talk-name=org.freedesktop.Flatpak com.github.Copilot`.
-This lets the app and processes it runs execute commands outside the sandbox
-with your normal user permissions. Revoke it with
-`flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.github.Copilot`.
+## Host commands and GitHub CLI
+
+The app runs commands on the host, but this is disabled by default. To fix
+`Portal call failed: org.freedesktop.DBus.Error.ServiceUnknown`, first fully
+quit the app, then grant host command access and restart it:
+
+```sh
+flatpak override --user --talk-name=org.freedesktop.Flatpak com.github.Copilot
+```
+
+**This allows the app and processes it runs to execute commands outside the
+sandbox with your normal user permissions.** Revoke access and restart with:
+
+```sh
+flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.github.Copilot
+```
+
+The GitHub CLI (`gh`) is separate from the Copilot CLI and is not included in
+this Flatpak. If the app reports it missing, [install GitHub CLI on the
+host](https://github.com/cli/cli#installation), then check that it is available
+to host commands and signed in:
+
+```sh
+flatpak run --command=flatpak-spawn com.github.Copilot --host gh --version
+flatpak run --command=flatpak-spawn com.github.Copilot --host gh auth status
+```
+
+These checks require the host command permission above. If authentication is
+needed, run `gh auth login` on the host, then restart the app.
 
 ## Updates
 
