@@ -1,0 +1,49 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+if [[ $# != 1 || $1 != --flatpak-spawn || -z ${GITHUB_APP_FLATPAK_INVOCATION:-} ]]; then
+  echo "github-app-host-spawn: invalid invocation" >&2
+  exit 2
+fi
+
+args=()
+arg=
+while IFS= read -r -d '' arg; do
+  args+=("$arg")
+done < "$GITHUB_APP_FLATPAK_INVOCATION"
+unset GITHUB_APP_FLATPAK_INVOCATION
+
+if [[ -n $arg || ${args[0]-} != --host ]]; then
+  echo "github-app-host-spawn: invalid host arguments" >&2
+  exit 2
+fi
+
+index=1
+while [[ ${args[index]-} == -* && ${args[index]} != -- ]]; do
+  ((index+=1))
+done
+helper=${args[index+1]-}
+if [[ ${args[index]-} != -- || $helper != /* || ${helper##*/} != github-app-host-spawn ]]; then
+  echo "github-app-host-spawn: missing host helper" >&2
+  exit 2
+fi
+
+options=("${args[@]:0:index}")
+set -- "${args[@]:index+2}"
+if [[ ${1-} == --env-file ]]; then
+  if [[ -z ${2-} ]]; then
+    echo "github-app-host-spawn: missing environment file" >&2
+    exit 2
+  fi
+  exec {env_fd}<"$2"
+  options+=("--env-fd=$env_fd")
+  shift 2
+fi
+case ${1-} in
+  --exec|--preserve-descendants) shift ;;
+esac
+if [[ ${1-} != -- || -z ${2-} ]]; then
+  echo "github-app-host-spawn: missing command" >&2
+  exit 2
+fi
+exec /usr/bin/flatpak-spawn "${options[@]}" "$@"

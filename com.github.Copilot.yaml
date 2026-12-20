@@ -21,6 +21,7 @@ modules:
     build-commands:
       - install -Dm755 github-copilot /app/bin/github-copilot
       - install -Dm755 apply_extra /app/bin/apply_extra
+      - install -Dm755 github-app-host-spawn /app/bin/github-app-host-spawn
       - install -Dm644 com.github.Copilot.desktop /app/share/applications/com.github.Copilot.desktop
       - install -Dm644 com.github.Copilot.metainfo.xml /app/share/metainfo/com.github.Copilot.metainfo.xml
       - install -Dm644 com.github.Copilot.svg /app/share/icons/hicolor/scalable/apps/com.github.Copilot.svg
@@ -45,12 +46,15 @@ modules:
           - test "$(printf '%s\n' "$member" | wc -l)" -eq 1
           - ar p "$deb" "$member" | bsdtar -xf - -C .unpack ./usr
           - test -x .unpack/usr/bin/github
+          - install -m755 /app/bin/github-app-host-spawn .unpack/usr/bin/github-app-host-spawn
           - lib_dir=".unpack/usr/lib/GitHub Copilot"
           - if [ -f "$lib_dir/libonnxruntime.so" ] && [ ! -e "$lib_dir/libonnxruntime.so.1" ]; then ln -s libonnxruntime.so "$lib_dir/libonnxruntime.so.1"; fi
           - mv .unpack/usr copilot
           - rm -rf .unpack "$deb"
       - type: file
         path: com.github.Copilot.desktop
+      - type: file
+        path: github-app-host-spawn
       - type: file
         path: com.github.Copilot.metainfo.xml
       - type: file

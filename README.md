@@ -19,6 +19,12 @@ The app can access your home directory to work with local repositories; review
 the permissions before installing. It shares `~/.copilot` with a host-installed
 Copilot CLI.
 
+Host command execution is disabled by default. To allow it, run
+`flatpak override --user --talk-name=org.freedesktop.Flatpak com.github.Copilot`.
+This lets the app and processes it runs execute commands outside the sandbox
+with your normal user permissions. Revoke it with
+`flatpak override --user --no-talk-name=org.freedesktop.Flatpak com.github.Copilot`.
+
 ## Updates
 
 The scheduled GitHub Actions workflow runs flatpak-external-data-checker and
